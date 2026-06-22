@@ -28,6 +28,12 @@
 최단 홀로노미 사이클 길이로 결함 위치/성격: 원뿔=LOCAL(3-사이클, 점결함) /
 웜홀·뫼비우스=NON-LOCAL(긴 루프=위상결함) / 단방향=정확한 깨진 edge.
 
+### ✅ 시각화 (공개 1호 산출물) — `viz.py`
+"루프 한 바퀴 돌고 오면 프레임이 어떻게 변하나" 6패널 (heading=빨강 실선, 왼손
+=파랑 점선, 루프 전=회색). flat 닫힘 / 원뿔 34° 회전 / 뫼비우스 왼손 뒤집힘 /
+웜홀 변위 / 피복 나선(sheet) / 단방향 X. 각 캡션=블라인드 탐침이 읽은 것.
+출력: `D:\NOMS-LAB-D\NOMAP\outputs\holonomy.png`.
+
 ## 다음
 - **Tier 6 (백룸, 최종 목적지)**: 일관성 붕괴 — 잔차가 안정 안 됨 / 프레임 적분
   존재 불가 / 측정이 공간을 바꿈 / 비결정성·시변 연결. 비현실도가 숫자가 아니라
@@ -42,6 +48,7 @@
 - `builders.py` flat_grid·cone·noncommute·wormhole·one-way·cover·mobius
 - `demo.py` Tier 0~5 self-validating
 - `probe.py` 어둠 속 탐침 + 국소화 (블라인드 분류)
+- `viz.py` 시각화 (→ D\outputs\holonomy.png)
 - `README.md` 개요·티어·교훈
 
 ## 방법론 철칙
