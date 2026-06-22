@@ -197,3 +197,74 @@ def mobius(n=6):
 
 def mobius_loop(n=6):
     return list(range(n)) + [0]
+
+
+# ---------- Tier 6 : consistency collapse (the connection is no longer fixed) ----------
+# A 3-node loop A->B->C->A where exactly one edge is dynamic and carries the only
+# rotation, so the loop's holonomy rotation EQUALS that edge's (random / drifting /
+# history-dependent) angle. The unreality becomes a STATISTIC over repeated crossings.
+LOOP3 = ['A', 'B', 'C', 'A']
+
+
+def build_nondet(mu=0.3, sigma=0.05, seed=777):
+    """(iii) NON-DETERMINISTIC: the door B->C re-samples a fresh rotation ~N(mu,sigma)
+    every crossing. Holonomy rotation ~ N(mu, sigma); the unreality is that DISTRIBUTION."""
+    sp = Space(seed)
+    sp.add('A', 'B', se2(0, 1, 0))
+    sp.add('B', 'C', lambda c: se2(c.rng.normal(mu, sigma), 0, 0), reverse=None)
+    sp.add('C', 'A', se2(0, -1, 0), reverse=None)
+    return sp, LOOP3
+
+
+def drifting_space(theta0=0.3, c=0.05, seed=0):
+    """(iv) TIME-VARYING: the door's rotation = theta0 + c*clock — the space rewires
+    itself as the clock advances. The unreality is the DRIFT LAW (slope c)."""
+    sp = Space(seed)
+    sp.add('A', 'B', se2(0, 1, 0))
+    sp.add('B', 'C', lambda x: se2(theta0 + c * x.clock, 0, 0), reverse=None)
+    sp.add('C', 'A', se2(0, -1, 0), reverse=None)
+    return sp, LOOP3
+
+
+def build_observer(delta=0.05, base=0.0, seed=0):
+    """(ii) OBSERVER-COUPLED: the door's rotation = base + delta*visit_count — each
+    crossing (measurement) increments it. Deterministic given history; the unreality
+    is the BACK-ACTION coefficient delta."""
+    sp = Space(seed)
+    sp.add('A', 'B', lambda x: se2(base + delta * x.visit, 1, 0), reverse=None)
+    sp.add('B', 'C', se2(0, 0, 0), reverse=None)
+    sp.add('C', 'A', se2(0, 0, 0), reverse=None)
+    return sp, LOOP3
+
+
+def build_contradiction(a1=0.30, a2=0.50, seed=0):
+    """(i) CONTRADICTORY (rotation): two PARALLEL A->B edges asserting incompatible
+    rotations — no single frame relation fits the pair, even at one instant. Static.
+    Returns (space, loop) where loop=['A','B','A'] (edge_to takes the first parallel
+    edge, so the series is constant; the contradiction shows in frame_fit_residual)."""
+    sp = Space(seed)
+    sp.add('A', 'B', se2(a1, 1, 0), reverse=None)
+    sp.add('A', 'B', se2(a2, 1, 0), reverse=None)
+    sp.add('B', 'A', se2(0, -1, 0), reverse=None)
+    return sp, ['A', 'B', 'A']
+
+
+def build_contradiction_trans(t1=(1, 0), t2=(1, 5), seed=0):
+    """(i) CONTRADICTORY (translation): same rotation, incompatible translation — a
+    real SE(2) contradiction a rotation-only detector would miss."""
+    sp = Space(seed)
+    sp.add('A', 'B', se2(0, t1[0], t1[1]), reverse=None)
+    sp.add('A', 'B', se2(0, t2[0], t2[1]), reverse=None)
+    sp.add('B', 'A', se2(0, -1, 0), reverse=None)
+    return sp, ['A', 'B', 'A']
+
+
+def stable_cone3(rot=0.7, seed=0):
+    """CONTROL: a fixed 3-node cone (Tier 2). Under the identical repeat-K detector it
+    must read variance ~ 0 (the null) — the Tier-6 detector must NOT fire on a fixed
+    defect."""
+    sp = Space(seed)
+    sp.add('A', 'B', se2(rot, 1, 0))
+    sp.add('B', 'C', se2(0, 0, 1), reverse=None)
+    sp.add('C', 'A', se2(0, -1, -1), reverse=None)
+    return sp, LOOP3

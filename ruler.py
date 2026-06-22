@@ -20,7 +20,7 @@ its own honest detector, and each comes with the caveat the verifiers insisted o
                       (one circuit -> sheet 1, needs n>=3) is the bug-catcher.
 """
 import numpy as np
-from se2 import DEV, dev, rot_of
+from se2 import DEV, dev, rot_of, trans_of
 
 
 def walk(space, nodes):
@@ -152,3 +152,76 @@ def forward_return_time(space, start, m):
             return steps // m
         if steps > limit:
             raise RuntimeError("forward orbit never returned")
+
+
+# ---------- Tier 6: consistency collapse — the unreality becomes a STATISTIC ----------
+# In Tiers 0-5 the connection is fixed, so a loop's holonomy is a REPEATABLE value.
+# In Tier 6 it varies, so you must MEASURE IT MANY TIMES; the shape of the
+# non-repeatability (variance / drift / history-dependence / irreducible residual)
+# is the new measurement. These drivers produce the raw series; tier6.py classifies.
+
+def _rot_or_nan(H):
+    return np.nan if H is None else rot_of(H)
+
+
+def repeat_holonomy(space, loop, K):
+    """Re-measure the SAME loop K times. Fixed space -> constant; non-deterministic
+    -> scatter; observer/time-varying -> a ramp (the clock/visit advance per cross)."""
+    return np.array([_rot_or_nan(holonomy(space, loop)) for _ in range(K)])
+
+
+def held_clock_remeasure(space, loop, K, t_hold=0):
+    """Re-measure K times with the global clock HELD fixed. The decisive observer-vs-
+    drift probe: a time-driven edge stays flat (clock frozen), an observer edge still
+    climbs (its visit count keeps advancing)."""
+    space.frozen = True
+    space._frozen_clock = t_hold
+    out = [_rot_or_nan(holonomy(space, loop)) for _ in range(K)]
+    space.frozen = False
+    return np.array(out)
+
+
+def holo_series_clock(space, loop, T):
+    """Measure the loop at successive clock times t=0..T-1 (clock held within each
+    measurement). Reads off the drift LAW of a time-varying connection."""
+    space.frozen = True
+    out = []
+    for t in range(T):
+        space._frozen_clock = t
+        out.append(_rot_or_nan(holonomy(space, loop)))
+    space.frozen = False
+    return np.array(out)
+
+
+def _circ_mean(angs):
+    return float(np.arctan2(np.mean(np.sin(angs)), np.mean(np.cos(angs))))
+
+
+def _ang_diff(a, b):
+    return np.arctan2(np.sin(a - b), np.cos(a - b))
+
+
+def frame_fit_residual(space):
+    """Irreducible per-pair disagreement of the ASSERTED (static) constraints — the
+    contradiction detector. For each directed pair with >=2 parallel fixed edges,
+    the within-pair spread of rotation AND translation about its own optimum. A
+    LOWER BOUND on any global frame fit: >0 certifies no consistent connection
+    exists even instantaneously (distinct from a defect, which is consistent but
+    globally non-coordinatizable). Returns (rot_res, trans_res, per_pair)."""
+    groups = {}
+    for (a, b, T) in space.stored:
+        if callable(T):
+            continue
+        groups.setdefault((a, b), []).append(T)
+    rot_res, trans_res, per_pair = 0.0, 0.0, {}
+    for k, Ts in groups.items():
+        if len(Ts) < 2:
+            continue
+        angs = np.array([rot_of(T) for T in Ts])
+        rr = float(np.sum(_ang_diff(angs, _circ_mean(angs)) ** 2))
+        trs = np.array([trans_of(T) for T in Ts])
+        tr = float(np.sum((trs - trs.mean(axis=0)) ** 2))
+        rot_res += rr
+        trans_res += tr
+        per_pair[k] = (rr, tr)
+    return rot_res, trans_res, per_pair

@@ -34,20 +34,35 @@
 웜홀 변위 / 피복 나선(sheet) / 단방향 X. 각 캡션=블라인드 탐침이 읽은 것.
 출력: `D:\NOMS-LAB-D\NOMAP\outputs\holonomy.png`.
 
+### ✅ Tier 6 (백룸, 최종 목적지) — `tier6.py`, ALL PASS
+**일관성 붕괴 = 연결이 더 이상 고정 아님 → 비현실도가 *숫자에서 통계로* 변신.**
+같은 루프를 K번 반복측정한 *비재현성의 모양*이 측정값. 4붕괴모드 구분:
+- **NONDETERMINISTIC** (ctx.rng): i.i.d. 산포, var=j·σ² (mean=j·μ). 같은 문 매번 다름.
+- **TIME-VARYING** (ctx.clock): 결정론적 드리프트, 법칙 θ₀+c·t (slope=c=0.05 정확).
+- **OBSERVER-COUPLED** (ctx.visit): 측정이 공간 바꿈. **시계 고정 재측정**이 판별자
+  (드리프트=평평, 관찰자=계속 오름, slope=δ).
+- **CONTRADICTORY** (정적 과결정): 기약 잔차 R*>0, **회전+병진 양채널**(회전만 보면
+  병진 모순 놓침). 정직 라벨="순간 과결정"(동적 4클로즈 중 (i)만 충족, 논쟁됨).
+- **대조군**: 고정 원뿔 var=1.2e-32 → STABLE, 오발 안 함.
+- **프레임 확장**: Space에 동적 edge(callable T(ctx)) + Ctx(rng/clock/visit) + 다중edge
+  + frozen 시계. Tier 0~5 고정 edge는 byte 단위 그대로(회귀 0).
+- **답**: 백룸에선 좌표는커녕 *edge 값 하나*도 못 박음 — 근데 그 *실패의 법칙*
+  (분포/드리프트/백액션/잔차)은 측정·구분 가능. σ=c=δ=gap=0이면 전부 Tier-2로 붕괴.
+
 ## 다음
-- **Tier 6 (백룸, 최종 목적지)**: 일관성 붕괴 — 잔차가 안정 안 됨 / 프레임 적분
-  존재 불가 / 측정이 공간을 바꿈 / 비결정성·시변 연결. 비현실도가 숫자가 아니라
-  "아교 실패(gluing failure) 패턴"으로 변신. 탐침이 그 실패를 표면화.
-- (병행 가능) Tier 5 나머지: 프랙탈(비정수 차원, 별도 측정), 다가성 심화.
-- (공개) 시각화/글 — 결과를 공유 가능한 형태로.
+- (정밀화) 약효과 경계(약한 드리프트/AR(1))는 UNRESOLVED로 — 효과크기 CI 보고.
+- (병행) Tier 5 나머지: 프랙탈(비정수 차원, 별도 측정), 다가성 심화.
+- (공개) Tier 6까지 포함한 글/시각화 — 출발 질문의 *답*을 공유 형태로.
 
 ## 파일맵
 - `se2.py` SE(2)+SE(3)+반사, 합성·역·홀로노미 벗어남·방향성(orient)
-- `space.py` 좌표 없는 공간, edge reverse 3모드(inv/None/명시)
-- `ruler.py` 홀로노미·교환자·왕복결손·도달성·피복귀환 (전부 그래프만 읽음)
-- `builders.py` flat_grid·cone·noncommute·wormhole·one-way·cover·mobius
+- `space.py` 좌표 없는 공간, edge reverse 3모드 + **동적 edge(callable T(ctx))·Ctx·다중edge**
+- `ruler.py` 홀로노미·교환자·왕복결손·도달성·피복귀환 + **Tier6 드라이버(repeat/held_clock/
+  clock_series/frame_fit_residual)**
+- `builders.py` flat_grid·cone·noncommute·wormhole·one-way·cover·mobius + **Tier6 6종**
 - `demo.py` Tier 0~5 self-validating
 - `probe.py` 어둠 속 탐침 + 국소화 (블라인드 분류)
+- `tier6.py` **Tier 6 통합 탐지기+분류기(4붕괴모드)+self-validating 데모**
 - `viz.py` 시각화 (→ D\outputs\holonomy.png)
 - `README.md` 개요·티어·교훈
 
